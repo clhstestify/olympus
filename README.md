@@ -45,7 +45,13 @@ python -m clients.contestant3.client
 python -m clients.contestant4.client
 ```
 
-Các client cho thí sinh cung cấp các lệnh `answer`, `buzz`, `solve`, `state`, `help`, `quit` để thao tác theo luật. Client quản trị viên có đầy đủ menu điều khiển các phần thi.
+Hoặc để thử nghiệm nhanh toàn bộ 6 client trong cùng một cửa sổ, sử dụng script tiện ích:
+
+```bash
+./run_all_clients.py
+```
+
+Các client cho thí sinh cung cấp các lệnh `answer`, `buzz`, `solve`, `state`, `help`, `quit` để thao tác theo luật. Ngoài ra có thể gõ trực tiếp đáp án (không cần tiền tố `answer`), nhập `!` để bấm chuông nhanh hoặc dùng cửa sổ phụ với nút "Bấm chuông". Client quản trị viên có đầy đủ menu điều khiển các phần thi.
 
 ## Cấu trúc dự án
 
