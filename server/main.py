@@ -84,7 +84,16 @@ class OlympusServer:
                 raw = await reader.readline()
                 if not raw:
                     break
-                data = json.loads(raw.decode("utf-8"))
+                try:
+                    data = json.loads(raw.decode("utf-8"))
+                except json.JSONDecodeError:
+                    await client.send(
+                        {
+                            "type": "error",
+                            "message": "Invalid admin message received. Closing connection.",
+                        }
+                    )
+                    break
                 await self.process_admin_message(client, data)
         finally:
             self.admin_clients.discard(client)
@@ -210,7 +219,16 @@ class OlympusServer:
                 raw = await reader.readline()
                 if not raw:
                     break
-                data = json.loads(raw.decode("utf-8"))
+                try:
+                    data = json.loads(raw.decode("utf-8"))
+                except json.JSONDecodeError:
+                    await client.send(
+                        {
+                            "type": "error",
+                            "message": "Invalid contestant message received. Closing connection.",
+                        }
+                    )
+                    break
                 await self.process_contestant_message(client, data)
         finally:
             self.contestant_clients[seat].discard(client)
