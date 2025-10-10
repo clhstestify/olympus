@@ -1,0 +1,79 @@
+{
+  "khoi_dong": {
+    "private": {
+      "1": [
+        {"id": "KD1-01", "prompt": "Thủ đô của Việt Nam là gì?", "answer": "Hà Nội"},
+        {"id": "KD1-02", "prompt": "Số nguyên tố đầu tiên là bao nhiêu?", "answer": "2"},
+        {"id": "KD1-03", "prompt": "Kim loại có ký hiệu Fe là gì?", "answer": "Sắt"},
+        {"id": "KD1-04", "prompt": "Tác giả của Truyện Kiều là ai?", "answer": "Nguyễn Du"},
+        {"id": "KD1-05", "prompt": "Hệ số góc của đường thẳng y = 3x + 1 là bao nhiêu?", "answer": "3"},
+        {"id": "KD1-06", "prompt": "Hành tinh nào gần Mặt Trời nhất?", "answer": "Sao Thủy"}
+      ],
+      "2": [
+        {"id": "KD2-01", "prompt": "Nước nào tổ chức Thế vận hội 2020?", "answer": "Nhật Bản"},
+        {"id": "KD2-02", "prompt": "Tổng 5 + 7 + 9 bằng bao nhiêu?", "answer": "21"},
+        {"id": "KD2-03", "prompt": "Ngôn ngữ chính thức của Pháp là gì?", "answer": "Tiếng Pháp"},
+        {"id": "KD2-04", "prompt": "Đại lượng đo khối lượng là gì?", "answer": "Kilogram"},
+        {"id": "KD2-05", "prompt": "Số Pi xấp xỉ bằng bao nhiêu?", "answer": "3,14"},
+        {"id": "KD2-06", "prompt": "Vịnh Hạ Long thuộc tỉnh nào?", "answer": "Quảng Ninh"}
+      ],
+      "3": [
+        {"id": "KD3-01", "prompt": "Thành phố Hồ Chí Minh trước đây có tên là gì?", "answer": "Sài Gòn"},
+        {"id": "KD3-02", "prompt": "12 x 12 bằng bao nhiêu?", "answer": "144"},
+        {"id": "KD3-03", "prompt": "Động vật nào là động vật có vú sống dưới nước?", "answer": "Cá voi"},
+        {"id": "KD3-04", "prompt": "Nguyên tố hóa học có ký hiệu O là gì?", "answer": "Oxy"},
+        {"id": "KD3-05", "prompt": "Tháng 2 có bao nhiêu ngày trong năm nhuận?", "answer": "29"},
+        {"id": "KD3-06", "prompt": "Đàn bầu có mấy dây?", "answer": "1"}
+      ],
+      "4": [
+        {"id": "KD4-01", "prompt": "Quốc gia nào có kim tự tháp Giza?", "answer": "Ai Cập"},
+        {"id": "KD4-02", "prompt": "Căn bậc hai của 49 là bao nhiêu?", "answer": "7"},
+        {"id": "KD4-03", "prompt": "Tác giả của bài thơ \"Nam quốc sơn hà\" là ai?", "answer": "Lý Thường Kiệt"},
+        {"id": "KD4-04", "prompt": "Đại dương nào lớn nhất trên Trái Đất?", "answer": "Thái Bình Dương"},
+        {"id": "KD4-05", "prompt": "Chữ số La Mã biểu diễn số 100 là gì?", "answer": "C"},
+        {"id": "KD4-06", "prompt": "Lễ hội Đền Hùng diễn ra vào tháng nào?", "answer": "Tháng Ba"}
+      ]
+    },
+    "shared": [
+      {"id": "KDS-01", "prompt": "Động vật nào được mệnh danh là chúa tể sơn lâm?", "answer": "Sư tử"},
+      {"id": "KDS-02", "prompt": "Sông Hồng chảy qua thủ đô nào?", "answer": "Hà Nội"},
+      {"id": "KDS-03", "prompt": "Số nào là số chẵn: 15 hay 16?", "answer": "16"},
+      {"id": "KDS-04", "prompt": "Thành phần chính của không khí là gì?", "answer": "Nitơ"},
+      {"id": "KDS-05", "prompt": "Ngày Quốc khánh Việt Nam là ngày nào?", "answer": "2/9"},
+      {"id": "KDS-06", "prompt": "Quần đảo Hoàng Sa thuộc tỉnh thành nào quản lý?", "answer": "Đà Nẵng"},
+      {"id": "KDS-07", "prompt": "Hình học: Tam giác có mấy cạnh?", "answer": "3"},
+      {"id": "KDS-08", "prompt": "Loại động vật nào có khả năng bay lùi?", "answer": "Chim ruồi"},
+      {"id": "KDS-09", "prompt": "Nhà toán học Pitago là người nước nào?", "answer": "Hy Lạp"},
+      {"id": "KDS-10", "prompt": "Ngôn ngữ chính thức của Úc là gì?", "answer": "Tiếng Anh"},
+      {"id": "KDS-11", "prompt": "Hành tinh đỏ là tên gọi của hành tinh nào?", "answer": "Sao Hỏa"},
+      {"id": "KDS-12", "prompt": "Số La Mã biểu diễn số 50 là gì?", "answer": "L"}
+    ]
+  },
+  "obstacle": {
+    "keyword": "Truyền hình",
+    "rows": [
+      {"id": "OB-01", "prompt": "Thiết bị thu tín hiệu truyền hình được gọi là gì?", "answer": "Ăng-ten"},
+      {"id": "OB-02", "prompt": "Tên gọi khác của chương trình thời sự cuối ngày?", "answer": "Bản tin tối"},
+      {"id": "OB-03", "prompt": "Kênh truyền hình quốc gia của Việt Nam viết tắt là gì?", "answer": "VTV"},
+      {"id": "OB-04", "prompt": "Đơn vị đo tần số phát sóng là gì?", "answer": "Héc"}
+    ],
+    "central": {"id": "OB-C", "prompt": "Nơi đặt các thiết bị phát sóng truyền hình gọi là gì?", "answer": "Trạm phát sóng"}
+  },
+  "tang_toc": [
+    {"id": "TT-01", "prompt": "Tốc độ ánh sáng xấp xỉ bao nhiêu km/s?", "answer": "300000", "time": 10},
+    {"id": "TT-02", "prompt": "Sắp xếp các số theo thứ tự tăng dần: 15, 9, 27, 3", "answer": "3,9,15,27", "time": 20},
+    {"id": "TT-03", "prompt": "Ai là người chế tạo ra bóng đèn điện?", "answer": "Thomas Edison", "time": 30},
+    {"id": "TT-04", "prompt": "Đoạn nhạc quốc ca Việt Nam có tên là gì?", "answer": "Tiến quân ca", "time": 40}
+  ],
+  "ve_dich": [
+    {"id": "VD-01", "prompt": "Hệ số góc của đường thẳng song song với trục hoành là bao nhiêu?", "answer": "0", "value": 20, "owner": 1, "star": false},
+    {"id": "VD-02", "prompt": "Địa danh cố đô Huế thuộc tỉnh nào?", "answer": "Thừa Thiên Huế", "value": 20, "owner": 2, "star": false},
+    {"id": "VD-03", "prompt": "Tên bài hát chính thức của SEA Games 31?", "answer": "Let's Shine", "value": 30, "owner": 3, "star": false},
+    {"id": "VD-04", "prompt": "Sông Mekong đổ ra biển bằng mấy cửa sông tại Việt Nam?", "answer": "9", "value": 30, "owner": 4, "star": false}
+  ],
+  "tiebreak": [
+    {"id": "TB-01", "prompt": "Năm nhuận có bao nhiêu ngày?", "answer": "366"},
+    {"id": "TB-02", "prompt": "Tổng các góc trong tam giác bằng bao nhiêu độ?", "answer": "180"},
+    {"id": "TB-03", "prompt": "Diện tích hình vuông cạnh 5 bằng bao nhiêu?", "answer": "25"}
+  ]
+}
