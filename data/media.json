@@ -1,0 +1,48 @@
+{
+  "idle": {
+    "default": {
+      "background": "assets/backgrounds/idle.png",
+      "ost": "assets/ost/idle.mp3"
+    }
+  },
+  "khoi_dong": {
+    "default": {
+      "background": "assets/backgrounds/khoi_dong.png",
+      "ost": "assets/ost/khoi_dong.mp3"
+    },
+    "subphases": {
+      "private": {
+        "background": "assets/backgrounds/khoi_dong_private.png",
+        "ost": "assets/ost/khoi_dong_private.mp3"
+      },
+      "shared": {
+        "background": "assets/backgrounds/khoi_dong_shared.png",
+        "ost": "assets/ost/khoi_dong_shared.mp3"
+      }
+    }
+  },
+  "vuot_chuong_ngai_vat": {
+    "default": {
+      "background": "assets/backgrounds/obstacle.png",
+      "ost": "assets/ost/obstacle.mp3"
+    }
+  },
+  "tang_toc": {
+    "default": {
+      "background": "assets/backgrounds/turbo.png",
+      "ost": "assets/ost/turbo.mp3"
+    }
+  },
+  "ve_dich": {
+    "default": {
+      "background": "assets/backgrounds/final.png",
+      "ost": "assets/ost/final.mp3"
+    }
+  },
+  "cau_hoi_phu": {
+    "default": {
+      "background": "assets/backgrounds/tiebreak.png",
+      "ost": "assets/ost/tiebreak.mp3"
+    }
+  }
+}

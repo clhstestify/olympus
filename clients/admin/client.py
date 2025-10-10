@@ -10,6 +10,7 @@ from clients.common.base import JSONStreamClient
 HELP_TEXT = """Các lệnh khả dụng:
   help                                - Hiển thị trợ giúp
   load default                        - Nạp bộ câu hỏi mẫu
+  add                                  - Thêm câu hỏi/cấu hình mới
   name <seat> <tên>                   - Đặt tên thí sinh
   score <seat> <delta> [lý do]        - Điều chỉnh điểm thủ công
   phase kd private                    - Bắt đầu phần Khởi động - lượt riêng
@@ -118,6 +119,8 @@ class AdminClient(JSONStreamClient):
                 break
             elif cmd == "load" and len(parts) >= 2 and parts[1] == "default":
                 await self.send({"command": "load_default_questions"})
+            elif cmd == "add":
+                await self.handle_add_command()
             elif cmd == "name" and len(parts) >= 3:
                 seat = int(parts[1])
                 name = " ".join(parts[2:])
@@ -180,6 +183,100 @@ class AdminClient(JSONStreamClient):
             else:
                 print("⚠️  Lệnh không hợp lệ. Gõ 'help' để xem danh sách.")
         print("Đang thoát...")
+
+
+    async def prompt(self, message: str) -> str:
+        return await asyncio.to_thread(input, message)
+
+    async def prompt_required(self, message: str) -> str:
+        while True:
+            value = (await self.prompt(message)).strip()
+            if value:
+                return value
+            print("⚠️  Trường này không được để trống.")
+
+    async def collect_question_payload(self) -> Dict[str, Any]:
+        question_id = await self.prompt_required("ID câu hỏi: ")
+        prompt = await self.prompt_required("Nội dung câu hỏi: ")
+        answer = await self.prompt_required("Đáp án đúng: ")
+        options_raw = (await self.prompt("Các lựa chọn (phân tách bằng |, bỏ trống nếu không): ")).strip()
+        options = [opt.strip() for opt in options_raw.split("|") if opt.strip()]
+        media = (await self.prompt("Đường dẫn media (bỏ trống nếu không): ")).strip()
+        metadata_raw = (await self.prompt("Metadata JSON (bỏ trống nếu không): ")).strip()
+        metadata: Dict[str, Any] = {}
+        if metadata_raw:
+            try:
+                metadata = json.loads(metadata_raw)
+            except json.JSONDecodeError:
+                print("⚠️  Metadata không hợp lệ, bỏ qua.")
+        payload: Dict[str, Any] = {"id": question_id, "prompt": prompt, "answer": answer}
+        if options:
+            payload["options"] = options
+        if media:
+            payload["media"] = media
+        if metadata:
+            payload["metadata"] = metadata
+        return payload
+
+    async def handle_add_command(self):
+        print(
+            "Chọn phần thi muốn thêm câu hỏi/thiết lập:\n"
+            "  - kd-private / kd-shared\n"
+            "  - obstacle-row / obstacle-central / obstacle-keyword\n"
+            "  - turbo / final / tiebreak"
+        )
+        phase_choice = (await self.prompt("Nhập lựa chọn: ")).strip().lower()
+        if not phase_choice:
+            print("⚠️  Đã hủy thao tác.")
+            return
+        try:
+            if phase_choice in {"kd-private", "khoi-dong-private"}:
+                seat = int(await self.prompt_required("Ghế thí sinh (1-4): "))
+                question = await self.collect_question_payload()
+                payload = {"phase": "khoi_dong_private", "seat": seat, "question": question}
+            elif phase_choice in {"kd-shared", "khoi-dong-shared"}:
+                question = await self.collect_question_payload()
+                payload = {"phase": "khoi_dong_shared", "question": question}
+            elif phase_choice == "obstacle-row":
+                question = await self.collect_question_payload()
+                payload = {"phase": "obstacle_row", "question": question}
+            elif phase_choice == "obstacle-central":
+                question = await self.collect_question_payload()
+                payload = {"phase": "obstacle_central", "question": question}
+            elif phase_choice == "obstacle-keyword":
+                keyword = await self.prompt_required("Từ khóa chướng ngại vật: ")
+                payload = {"phase": "obstacle_keyword", "keyword": keyword}
+            elif phase_choice == "turbo":
+                question = await self.collect_question_payload()
+                time_limit_raw = await self.prompt_required("Thời lượng (giây): ")
+                payload = {
+                    "phase": "tang_toc",
+                    "question": question,
+                    "timeLimit": float(time_limit_raw),
+                }
+            elif phase_choice == "final":
+                question = await self.collect_question_payload()
+                owner = int(await self.prompt_required("Ghế lựa chọn câu hỏi: "))
+                value = int(await self.prompt_required("Điểm gốc: "))
+                star_raw = (await self.prompt("Áp dụng ngôi sao hy vọng? (y/n, mặc định n): ")).strip().lower()
+                star = star_raw.startswith("y")
+                payload = {
+                    "phase": "ve_dich",
+                    "question": question,
+                    "owner": owner,
+                    "value": value,
+                    "star": star,
+                }
+            elif phase_choice == "tiebreak":
+                question = await self.collect_question_payload()
+                payload = {"phase": "tiebreak", "question": question}
+            else:
+                print("⚠️  Lựa chọn không hợp lệ.")
+                return
+        except ValueError as exc:
+            print(f"⚠️  Giá trị không hợp lệ: {exc}")
+            return
+        await self.send({"command": "add_question", "payload": payload})
 
 
 async def main():

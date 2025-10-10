@@ -94,6 +94,7 @@ class GameEngine:
         self.buzz_history: List[Dict[str, Any]] = []
         self.log: List[Dict[str, Any]] = []
         self.state_listeners: List[Any] = []
+        self.media_config: Dict[str, Any] = {}
 
     # Utility -----------------------------------------------------------------
 
@@ -110,7 +111,14 @@ class GameEngine:
         self.question_owner = None
         self.buzz_winner = None
         self._cancel_timer()
-        self._emit({"type": "phase", "phase": phase, "subphase": subphase})
+        self._emit(
+            {
+                "type": "phase",
+                "phase": phase,
+                "subphase": subphase,
+                "media": self.get_media_info(),
+            }
+        )
 
     def set_listener(self, listener):
         self.state_listeners.append(listener)
@@ -129,6 +137,7 @@ class GameEngine:
             "questionOwner": self.question_owner,
             "questionDeadline": self.question_deadline,
             "buzzWinner": self.buzz_winner,
+            "media": self.get_media_info(),
             "khoiDong": {
                 "mode": self.khoi_dong.mode,
                 "privateProgress": self.khoi_dong.private_progress,
@@ -199,6 +208,31 @@ class GameEngine:
         )
         return data
 
+    # Media ------------------------------------------------------------------
+
+    def set_media_config(self, config: Dict[str, Any]):
+        self.media_config = config or {}
+
+    def get_media_info(self) -> Dict[str, Any]:
+        if not self.media_config:
+            return {}
+        media = self.media_config.get(self.phase, {})
+        if not isinstance(media, dict):
+            return {}
+        result = dict(media.get("default", {}))
+        if self.subphase:
+            sub_data = media.get("subphases", {}).get(self.subphase)
+            if isinstance(sub_data, dict):
+                result.update(sub_data)
+            else:
+                sub_direct = media.get(self.subphase)
+                if isinstance(sub_direct, dict):
+                    result.update(sub_direct)
+        else:
+            direct_default = {k: v for k, v in media.items() if k not in {"default", "subphases"}}
+            result.update(direct_default)
+        return result
+
     def reset_answers(self):
         for contestant in self.contestants.values():
             contestant.last_answer = None
@@ -242,6 +276,29 @@ class GameEngine:
         self.khoi_dong.shared_index = 0
         self.khoi_dong.answered_shared = {}
         self._emit({"type": "khoi_dong:load_shared", "count": len(questions)})
+
+    def add_khoi_dong_private_question(self, seat: int, question: Question):
+        bucket = self.khoi_dong.private_questions.setdefault(seat, [])
+        bucket.append(question)
+        self._emit(
+            {
+                "type": "khoi_dong:add_private",
+                "seat": seat,
+                "question": question.to_public(),
+                "count": len(bucket),
+            }
+        )
+
+    def add_khoi_dong_shared_question(self, question: Question):
+        self.khoi_dong.shared_questions.append(question)
+        self._emit(
+            {
+                "type": "khoi_dong:add_shared",
+                "index": len(self.khoi_dong.shared_questions) - 1,
+                "question": question.to_public(),
+                "count": len(self.khoi_dong.shared_questions),
+            }
+        )
 
     def start_khoi_dong_private(self):
         self.set_phase("khoi_dong", "private")
@@ -407,6 +464,27 @@ class GameEngine:
         )
         self._emit({"type": "obstacle:load", "rows": len(rows), "keywordLength": len(keyword)})
 
+    def add_obstacle_row(self, question: Question):
+        self.obstacle.rows.append(ObstacleRow(question=question))
+        self._emit(
+            {
+                "type": "obstacle:add_row",
+                "row": len(self.obstacle.rows) - 1,
+                "question": question.to_public(),
+                "count": len(self.obstacle.rows),
+            }
+        )
+
+    def set_obstacle_central(self, question: Question):
+        self.obstacle.central_question = question
+        self.obstacle.revealed_central = False
+        self.obstacle.central_available = False
+        self._emit({"type": "obstacle:set_central", "question": question.to_public()})
+
+    def set_obstacle_keyword(self, keyword: str):
+        self.obstacle.keyword = keyword
+        self._emit({"type": "obstacle:set_keyword", "keyword": keyword, "length": len(keyword)})
+
     def start_obstacle(self):
         self.set_phase("vuot_chuong_ngai_vat")
         self.obstacle.revealed_count = 0
@@ -520,6 +598,18 @@ class GameEngine:
         self.turbo.index = 0
         self._emit({"type": "turbo:load", "count": len(questions)})
 
+    def add_turbo_question(self, question: Question, time_limit: float):
+        self.turbo.questions.append(TurboQuestion(question=question, time_limit=time_limit))
+        self._emit(
+            {
+                "type": "turbo:add",
+                "index": len(self.turbo.questions) - 1,
+                "question": question.to_public(),
+                "timeLimit": time_limit,
+                "count": len(self.turbo.questions),
+            }
+        )
+
     def start_turbo(self):
         self.set_phase("tang_toc")
         self.turbo.index = 0
@@ -604,6 +694,20 @@ class GameEngine:
         self.final.awaiting_owner = None
         self.final.steal_deadline = None
         self._emit({"type": "final:load", "count": len(queue)})
+
+    def add_final_question(self, question: FinalQuestion):
+        self.final.queue.append(question)
+        self._emit(
+            {
+                "type": "final:add",
+                "index": len(self.final.queue) - 1,
+                "question": question.question.to_public(),
+                "value": question.value,
+                "owner": question.owner,
+                "star": question.star,
+                "count": len(self.final.queue),
+            }
+        )
 
     def start_final(self):
         self.set_phase("ve_dich")
@@ -753,6 +857,17 @@ class GameEngine:
         self.tiebreak.questions = questions
         self.tiebreak.index = 0
         self._emit({"type": "tiebreak:load", "count": len(questions)})
+
+    def add_tiebreak_question(self, question: Question):
+        self.tiebreak.questions.append(question)
+        self._emit(
+            {
+                "type": "tiebreak:add",
+                "index": len(self.tiebreak.questions) - 1,
+                "question": question.to_public(),
+                "count": len(self.tiebreak.questions),
+            }
+        )
 
     def start_tiebreak(self):
         self.set_phase("cau_hoi_phu")

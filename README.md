@@ -65,6 +65,10 @@ clients/
 
 File `data/questions.json` chứa bộ câu hỏi mẫu cho từng phần thi. Có thể chỉnh sửa hoặc thay thế bằng nội dung mới, sau đó trong client quản trị viên sử dụng lệnh `load default` để nạp lại.
 
+Trong khi vận hành, quản trị viên có thể gõ lệnh `add` để mở trình hướng dẫn thêm câu hỏi mới cho từng phần thi hoặc cập nhật từ khóa chướng ngại vật mà không cần khởi động lại hệ thống.
+
+File `data/media.json` định nghĩa phông nền và nhạc nền (OST định dạng MP3) cho từng phần thi. Các đường dẫn trong file này được phát xuống client trình chiếu để hiển thị/phát nhạc tương ứng.
+
 ## Ghi chú vận hành
 
 - Máy chủ tự động phát trạng thái tới tất cả client mỗi 0.1 giây để đảm bảo đồng bộ điểm số.

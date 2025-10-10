@@ -43,6 +43,13 @@ class DisplayClient(JSONStreamClient):
                 print("Các lựa chọn:")
                 for idx, opt in enumerate(question.get("options"), start=1):
                     print(f"  {idx}. {opt}")
+        media = self.state.get("media") or {}
+        background = media.get("background")
+        ost = media.get("ost")
+        if background:
+            print(f"🎨 Phông nền trình bày: {background}")
+        if ost:
+            print(f"🎵 OST hiện tại: {ost}")
         deadline = self.state.get("questionDeadline")
         if deadline:
             print(f"⏳ Thời hạn trả lời: {deadline:.2f}")
