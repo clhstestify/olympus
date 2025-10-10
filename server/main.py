@@ -11,6 +11,7 @@ from .game_engine import FinalQuestion, GameEngine
 from .models import Question
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "questions.json"
+MEDIA_FILE = Path(__file__).resolve().parent.parent / "data" / "media.json"
 
 
 @dataclass(eq=False)
@@ -102,6 +103,8 @@ class OlympusServer:
             self.engine.adjust_score(payload["seat"], payload["delta"], payload.get("reason", "manual"))
         elif command == "load_default_questions":
             await self.load_default_questions()
+        elif command == "add_question":
+            await self.handle_add_question(client, payload)
         elif command == "khoi_dong_start_private":
             self.engine.start_khoi_dong_private()
         elif command == "khoi_dong_start_shared":
@@ -140,6 +143,48 @@ class OlympusServer:
             await client.send({"type": "error", "message": f"Unknown command {command}"})
 
     # ------------------------------------------------------------------
+
+    async def handle_add_question(self, client: ClientSession, payload: Dict[str, Any]):
+        phase = payload.get("phase")
+        try:
+            if phase == "khoi_dong_private":
+                seat = int(payload["seat"])
+                question = Question.from_dict(payload["question"])
+                self.engine.add_khoi_dong_private_question(seat, question)
+            elif phase == "khoi_dong_shared":
+                question = Question.from_dict(payload["question"])
+                self.engine.add_khoi_dong_shared_question(question)
+            elif phase == "obstacle_row":
+                question = Question.from_dict(payload["question"])
+                self.engine.add_obstacle_row(question)
+            elif phase == "obstacle_central":
+                question = Question.from_dict(payload["question"])
+                self.engine.set_obstacle_central(question)
+            elif phase == "obstacle_keyword":
+                keyword = str(payload.get("keyword", ""))
+                self.engine.set_obstacle_keyword(keyword)
+            elif phase == "tang_toc":
+                question = Question.from_dict(payload["question"])
+                time_limit = float(payload.get("timeLimit", 10.0))
+                self.engine.add_turbo_question(question, time_limit)
+            elif phase == "ve_dich":
+                question = Question.from_dict(payload["question"])
+                value = int(payload.get("value", 20))
+                owner = int(payload.get("owner", 1))
+                star = bool(payload.get("star", False))
+                self.engine.add_final_question(
+                    FinalQuestion(question=question, value=value, owner=owner, star=star)
+                )
+            elif phase == "tiebreak":
+                question = Question.from_dict(payload["question"])
+                self.engine.add_tiebreak_question(question)
+            else:
+                raise ValueError(f"Unknown phase '{phase}'")
+        except (KeyError, ValueError, TypeError) as exc:
+            await client.send({"type": "error", "message": f"Không thể thêm câu hỏi: {exc}"})
+            return
+        await client.send({"type": "info", "message": "Đã thêm dữ liệu mới."})
+        await client.send({"type": "state", "state": self.engine.get_admin_state()})
 
     async def handle_display(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         client = ClientSession(reader=reader, writer=writer, role="display")
@@ -224,10 +269,19 @@ class OlympusServer:
         tiebreak = [Question.from_dict(item) for item in raw.get("tiebreak", [])]
         self.engine.load_tiebreak(tiebreak)
 
+    async def load_media_config(self):
+        if MEDIA_FILE.exists():
+            with MEDIA_FILE.open("r", encoding="utf-8") as f:
+                config = json.load(f)
+            self.engine.set_media_config(config)
+        else:
+            self.engine.set_media_config({})
+
     # ------------------------------------------------------------------
 
     async def start(self):
         await self.load_default_questions()
+        await self.load_media_config()
         self.tick_task = self.loop.create_task(self.state_tick())
         admin_server = await asyncio.start_server(self.handle_admin, host="0.0.0.0", port=ADMIN_PORT)
         display_server = await asyncio.start_server(self.handle_display, host="0.0.0.0", port=DISPLAY_PORT)
